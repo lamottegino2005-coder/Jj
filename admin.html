@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="theme-color" content="#1a1a2e"/>
+  <title>GDT Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    body{font-family:'Barlow',sans-serif;background:#0f0f1a;color:#f0f0f0;min-height:100dvh;padding:24px 20px 40px;}
+    h1{font-family:'Oswald',sans-serif;font-size:24px;font-weight:700;margin-bottom:4px;}
+    h1 span{color:#f5a623;}
+    .sub{font-size:13px;color:#8888aa;margin-bottom:28px;}
+    .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+    .back{background:none;border:none;color:#8888aa;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;}
+    .card{background:#1a1a2e;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:16px;margin-bottom:16px;}
+    .ttl{font-family:'Oswald',sans-serif;font-size:13px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#8888aa;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.07);}
+    .fg{margin-bottom:14px;}
+    .fl{display:block;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8888aa;margin-bottom:6px;}
+    .fi{width:100%;padding:12px 14px;background:#22223a;border:1px solid rgba(255,255,255,0.07);border-radius:8px;color:#f0f0f0;font-family:'Barlow',sans-serif;font-size:15px;outline:none;}
+    .fi:focus{border-color:#f5a623;}
+    .fi option{background:#22223a;}
+    .fr{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .btn{width:100%;padding:14px;border:none;border-radius:8px;font-family:'Barlow',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;}
+    .bp{background:linear-gradient(135deg,#f5a623,#e8891a);color:#fff;}
+    .bg{background:#22223a;color:#f0f0f0;border:1px solid rgba(255,255,255,0.07);}
+    .err{margin-top:10px;padding:12px;background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.3);border-radius:8px;font-size:13px;color:#ff6b6b;display:none;}
+    .err.show{display:block;}
+    .kres{background:#1a1a2e;border:2px solid #f5a623;border-radius:14px;padding:16px;margin-top:16px;display:none;text-align:center;}
+    .kres.show{display:block;}
+    .kval{font-family:'Oswald',sans-serif;font-size:26px;font-weight:700;color:#f5a623;letter-spacing:3px;margin-bottom:8px;}
+    .kcli{font-size:13px;color:#8888aa;margin-bottom:14px;}
+    .kitem{background:#22223a;border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+    .kiname{font-weight:600;font-size:14px;}
+    .kikey{font-family:'Oswald',sans-serif;font-size:12px;color:#f5a623;letter-spacing:1px;}
+    .kistatus{font-size:11px;color:#555577;margin-top:2px;}
+    .spin{width:20px;height:20px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;display:none;margin:0 auto;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    #login-zone{max-width:400px;margin:0 auto;}
+    .empty{text-align:center;padding:30px;color:#555577;font-size:14px;}
+  </style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <h1>⚙️ Espace <span>Admin</span></h1>
+    <div class="sub">GDT Rénovation — Gestion des licences</div>
+  </div>
+  <button class="back" onclick="window.location='/'">← Retour</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login-zone">
+  <div class="card">
+    <div class="ttl">🔐 Connexion</div>
+    <div class="fg">
+      <label class="fl">Mot de passe admin</label>
+      <input class="fi" id="pwd" type="password" placeholder="Votre mot de passe secret"/>
+    </div>
+    <button class="btn bp" id="loginBtn" onclick="doLogin()">Se connecter</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" style="display:none">
+
+  <div class="card">
+    <div class="ttl">🔑 Générer une nouvelle clé</div>
+    <div class="fg">
+      <label class="fl">Nom du client *</label>
+      <input class="fi" id="clientName" placeholder="Jean Dupont"/>
+    </div>
+    <div class="fr">
+      <div class="fg">
+        <label class="fl">Plan</label>
+        <select class="fi" id="plan">
+          <option value="standard">Standard</option>
+          <option value="pro">Pro</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Durée</label>
+        <select class="fi" id="duration">
+          <option value="7">1 semaine</option>
+          <option value="14">2 semaines</option>
+          <option value="30">1 mois</option>
+          <option value="60">2 mois</option>
+          <option value="90">3 mois</option>
+          <option value="180">6 mois</option>
+          <option value="365">1 an</option>
+          <option value="0">Illimitée</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn bp" id="genBtn" onclick="genKey()">
+      <span id="genTxt">✨ Générer la clé</span>
+      <div class="spin" id="genSpin"></div>
+    </button>
+
+    <div class="kres" id="keyResult">
+      <div class="kcli" id="keyClient"></div>
+      <div class="kval" id="keyValue"></div>
+      <button class="btn bp" onclick="copyKey()" style="margin-bottom:8px">📋 Copier la clé</button>
+      <button class="btn bg" onclick="shareKey()">📤 Envoyer par SMS</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ttl">📋 Clés générées</div>
+    <div id="keysList"><div class="empty">Aucune clé générée</div></div>
+  </div>
+
+  <button class="btn bg" onclick="logout()" style="color:#ff6b6b;margin-top:8px">Se déconnecter</button>
+</div>
+
+<script>
+let adminToken = null;
+let gkeys = JSON.parse(localStorage.getItem('gdt_admin_keys') || '[]');
+
+async function doLogin() {
+  const pwd = document.getElementById('pwd').value.trim();
+  if (!pwd) return;
+  document.getElementById('loginErr').classList.remove('show');
+  document.getElementById('loginBtn').disabled = true;
+  document.getElementById('loginBtn').textContent = '...';
+
+  try {
+    const r = await fetch('/api/generate-license', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': pwd },
+      body: JSON.stringify({ clientName: '__ping__', plan: 'test', duration: 1 })
+    });
+    if (r.status === 401) {
+      showErr('loginErr', 'Mot de passe incorrect.');
+    } else {
+      adminToken = pwd;
+      showDashboard();
+    }
+  } catch(e) {
+    // Si erreur réseau, on laisse entrer avec avertissement
+    adminToken = pwd;
+    showDashboard();
+    alert('⚠️ Connexion API impossible — vérifiez les variables Vercel.\nVous êtes en mode local uniquement.');
+  }
+
+  document.getElementById('loginBtn').disabled = false;
+  document.getElementById('loginBtn').textContent = 'Se connecter';
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function showDashboard() {
+  document.getElementById('login-zone').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  renderKeys();
+}
+
+function logout() {
+  adminToken = null;
+  document.getElementById('login-zone').style.display = 'block';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('pwd').value = '';
+}
+
+async function genKey() {
+  const nom = document.getElementById('clientName').value.trim();
+  if (!nom) { alert('Entrez le nom du client'); return; }
+  const plan = document.getElementById('plan').value;
+  const duration = parseInt(document.getElementById('duration').value);
+
+  document.getElementById('genBtn').disabled = true;
+  document.getElementById('genTxt').style.display = 'none';
+  document.getElementById('genSpin').style.display = 'block';
+
+  try {
+    const r = await fetch('/api/generate-license', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': adminToken },
+      body: JSON.stringify({ clientName: nom, plan, duration })
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+
+    const expL = d.expiresAt ? `Expire le ${new Date(d.expiresAt).toLocaleDateString('fr-FR')}` : 'Illimitée';
+    gkeys.unshift({ key: d.key, clientName: nom, plan, expL, date: new Date().toLocaleDateString('fr-FR') });
+    localStorage.setItem('gdt_admin_keys', JSON.stringify(gkeys));
+
+    document.getElementById('keyClient').textContent = `${nom} · ${plan === 'pro' ? 'Pro' : 'Standard'} · ${expL}`;
+    document.getElementById('keyValue').textContent = d.key;
+    document.getElementById('keyResult').classList.add('show');
+    document.getElementById('clientName').value = '';
+    renderKeys();
+  } catch(e) {
+    alert('Erreur : ' + e.message);
+  }
+
+  document.getElementById('genBtn').disabled = false;
+  document.getElementById('genTxt').style.display = 'block';
+  document.getElementById('genSpin').style.display = 'none';
+}
+
+function copyKey() {
+  const k = document.getElementById('keyValue').textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(k).then(() => alert('✅ Clé copiée !'));
+  } else {
+    const t = document.createElement('textarea');
+    t.value = k; document.body.appendChild(t); t.select();
+    document.execCommand('copy'); document.body.removeChild(t);
+    alert('✅ Clé copiée !');
+  }
+}
+
+function shareKey() {
+  const k = document.getElementById('keyValue').textContent;
+  const n = document.getElementById('keyClient').textContent.split(' · ')[0];
+  const msg = `Bonjour ${n} ! 🏗️\n\nVotre clé d'activation GDT Rénovation :\n\n${k}\n\nOuvrez l'app et entrez cette clé pour démarrer.\n\nBonne utilisation !`;
+  if (navigator.share) navigator.share({ title: 'Clé GDT', text: msg });
+  else window.open('sms:?body=' + encodeURIComponent(msg));
+}
+
+function renderKeys() {
+  const el = document.getElementById('keysList');
+  if (!gkeys.length) { el.innerHTML = '<div class="empty">Aucune clé générée</div>'; return; }
+  el.innerHTML = gkeys.slice(0, 30).map((k, i) => `
+    <div class="kitem">
+      <div style="flex:1;min-width:0">
+        <div class="kiname">${k.clientName}</div>
+        <div class="kikey">${k.key}</div>
+        <div class="kistatus">${k.date} · ${k.plan} · ${k.expL || 'Illimitée'}</div>
+      </div>
+      <button onclick="shareItem(${i})" style="background:none;border:none;cursor:pointer;font-size:20px;padding:4px">📤</button>
+    </div>
+  `).join('');
+}
+
+function shareItem(i) {
+  const k = gkeys[i];
+  const msg = `Bonjour ${k.clientName} ! 🏗️\n\nVotre clé GDT Rénovation :\n\n${k.key}\n\nOuvrez l'app et entrez cette clé.`;
+  if (navigator.share) navigator.share({ title: 'Clé GDT', text: msg });
+  else window.open('sms:?body=' + encodeURIComponent(msg));
+}
+
+// Enter pour login
+document.getElementById('pwd').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>
